@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
-import { Booking, Customer, Vehicle } from '../entities/dealerEntities';
+import { Booking, BookingRequest, Customer, Vehicle } from '../entities/dealerEntities';
 import { CustomerService } from '../services/customer.service';
 import { BookingService } from '../services/booking.service';
 import { VehicleService } from '../services/vehicle.service';
@@ -28,25 +28,25 @@ export class AppComponent implements OnInit {
   vehicleDataSource = new MatTableDataSource<Vehicle>();
   bookingDataSource = new MatTableDataSource<Booking>();
 
-    customerColumns: string[] = [ 'Id', 'Name', 'Email', 'Action']; // 'Unit'
-    vahicleColumns: string[] = [ 'Id', 'Name', 'Fin', 'Price', 'Image', 'Action']; // 'Unit'
-    bookingColumns: string[] = [ 'Id', 'CustomerName', 'VehicleName', 'StartDate','EndDate','Action']; // 'Unit'
+    customerColumns: string[] = [ 'Id', 'Name', 'Email', 'Action'];
+    vahicleColumns: string[] = [ 'Id', 'Name', 'Fin', 'Price', 'Image', 'Action'];
+    bookingColumns: string[] = [ 'Id', 'CustomerName', 'VehicleName', 'StartDate','EndDate','Action'];
 
   // UI State
   message = { text: '', type: '' };
 
   newCustomer: Customer = { name: '', email: '', iban: ''};
   selectedCustomer: Customer | null = null;
-  // deleteCustomerId: number | null = null;
 
   newVehicle: Vehicle = { name: '', fin: '', price:0 };
   selectedVehicle: Vehicle | null = null;
-  // deleteVehicleId: number | null = null;
+
   startDate: Date = new Date(Date.now())
   endDate: Date = new Date(Date.now())
+  minDate: Date = new Date(Date.now())
   newBooking: Booking = { customerId: 0, vehicleId: 0, booked: true ,startDate:this.startDate, endDate: this.endDate };
   selectedBooking: Booking | null = null;
-  // deleteBookingId: number | null = null;
+
 
 
   constructor(
@@ -61,17 +61,6 @@ export class AppComponent implements OnInit {
     this.fetchBookings();
   }
 
-  // addCustomer() {
-  //   this.customerService.addCustomer(this.newCustomer).subscribe(
-  //     (response) => {
-  //       this.openSnackBar('Customer added successfully!', 'Dismiss');
-  //       this.customers.push(response);
-  //       this.newCustomer = { name: '', email: '' , iban: ''};
-  //     },
-  //     (error) => this.openSnackBar('Failed to add customer.', 'Dismiss')
-  //   );
-  // }
-
   getCustomerByEmail() {
     this.customerService.getCustomerByEmail(this.searchEmail).subscribe(
       (customer) => {
@@ -85,7 +74,6 @@ export class AppComponent implements OnInit {
     );
   }
 
-  // Booking Controller Methods
   getItemByName(vehicleName: string) {
     this.vehicleService.getVehicleByName(vehicleName).subscribe(
       (vehicle) => {
@@ -104,7 +92,6 @@ export class AppComponent implements OnInit {
       this.bookingService.setBookingStatus(this.bookingToUpdateId, status).subscribe(
           (updatedBooking) => {
               this.openSnackBar(`Booking #${updatedBooking.id} status updated to ${status ? 'Booked' : 'Canceled'}!`, 'Dismiss');
-              // Update local bookings list
               const index = this.bookings.findIndex(b => b.id === updatedBooking.id);
               if (index !== -1) {
                   this.bookings[index] = updatedBooking;
@@ -115,25 +102,6 @@ export class AppComponent implements OnInit {
       );
   }
 
-  // Utility method to handle booking creation
-  handleBooking(vehicleId: number) {
-    if (!this.foundCustomer) {
-      this.openSnackBar('Please select a customer first.', 'Dismiss');
-      return;
-    }
-    const newBooking: Booking = {
-      customerId: this.foundCustomer.id!,
-      vehicleId: vehicleId,
-      booked: true,
-      startDate: this.startDate,
-      endDate: this.endDate
-    };
-    // In a real app, this would be a new POST endpoint like /api/bookings/createBooking
-    // We will simulate it for now.
-    const newId = this.bookings.length > 0 ? Math.max(...this.bookings.map(b => b.id!)) + 1 : 1;
-    this.bookings.push({ ...newBooking, id: newId });
-    this.openSnackBar('Booking created successfully!', 'Dismiss');
-  }
 
   openSnackBar(message: string, action: string) {
     this.snackBar.open(message, action, {
@@ -142,8 +110,6 @@ export class AppComponent implements OnInit {
       verticalPosition: 'bottom',
     });
   }
-
-
 
   setMessage(text: string, type: string) {
     this.message = { text, type };
@@ -167,7 +133,6 @@ export class AppComponent implements OnInit {
     );
   }
 
-  // UPDATED: Now fetches vehicles from the API
   fetchVehicles() {
     this.vehicleService.getAllVehicles().subscribe(
       (vehicles) => {
@@ -179,7 +144,6 @@ export class AppComponent implements OnInit {
     );
   }
 
-  // NEW: Fetches bookings from the API
   fetchBookings() {
     this.bookingService.getAllBookings().subscribe(
       (bookings) => {
@@ -276,13 +240,35 @@ onCustomerChange(event: any){
 onVehicleChange(event: any){
   this.selectedVehicle = event?.value?? this.selectedVehicle;
 }
-  addBooking() {
+  addBooking_new() {
     if (this.selectedCustomer && this.selectedVehicle) {
-      this.newBooking = { customerId: this.selectedCustomer.id, vehicleId:this.selectedVehicle?.id, booked:true, startDate:this.startDate, endDate: this.endDate }
-      this.bookingService.addBooking(this.newBooking).subscribe(
+      // this.newBooking = { customerId: this.selectedCustomer.id, vehicleId:this.selectedVehicle?.id, booked:true, startDate:this.startDate, endDate: this.endDate }
+      this.newBooking = { customerId: this.selectedCustomer.id, vehicleId:this.selectedVehicle?.id, booked:true, startDate:this.startDate, endDate: this.endDate , customerIban:this.selectedCustomer.iban, vehiclePrice: this.selectedVehicle?.price,}
+
+      this.bookingService.addBooking_new(this.newBooking).subscribe(
         (response) => {
+          if(response == 'ok'){
           this.openSnackBar('Booking added successfully!', 'Dismiss');
-          this.bookings.push(response);
+          this.bookings.push(this.newBooking);
+          this.newBooking = { customerId: 0, vehicleId: 0, booked: true ,startDate:this.startDate, endDate: this.endDate };
+          this.mode = 'listBooking'
+          }
+
+        },
+        (error) => this.openSnackBar('Failed to add booking.', 'Dismiss')
+      );
+    }
+  }
+
+    addBooking() {
+    if (this.selectedCustomer && this.selectedVehicle) {
+      this.newBooking = { customerId: this.selectedCustomer.id, vehicleId:this.selectedVehicle?.id, booked:true, startDate:this.startDate, endDate: this.endDate , customerIban:this.selectedCustomer.iban, vehiclePrice: this.selectedVehicle?.price,}
+      let bookingRequest: BookingRequest = {customerIban:this.selectedCustomer.iban, vehiclePrice: this.selectedVehicle?.price, customerId: this.selectedCustomer.id, vehicleId:this.selectedVehicle?.id,}
+      this.bookingService.addBooking(bookingRequest).subscribe(
+        (response) => {
+          this.fetchBookings();
+          this.openSnackBar('Booking added successfully!', 'Dismiss');
+          // this.bookings.push(this.newBooking);
           this.newBooking = { customerId: 0, vehicleId: 0, booked: true ,startDate:this.startDate, endDate: this.endDate };
           this.mode = 'listBooking'
         },
@@ -290,10 +276,8 @@ onVehicleChange(event: any){
       );
     }
   }
-
   editBooking() {
     if (this.selectedBooking) {
-      // this.selectedBooking = { customerId: this.selectedCustomer.id, vehicleId:this.selectedVehicle?.id, booked:true}
       this.bookingService.editBooking(this.selectedBooking).subscribe(
         () => {
           this.openSnackBar('Booking updated successfully!', 'Dismiss');
@@ -320,10 +304,6 @@ onVehicleChange(event: any){
       );
     }
   }
-
-  // getCustomerName(booking: Booking): string{
-  //   return this.customers?.find(x => x.id == booking?.customerId)?.name?? 'N/A'
-  // }
 
   getVehicleImageUrl(imageName: string):string{
     return imageName? "images/"+imageName: "images/noImage.png";

@@ -32,22 +32,17 @@
         </ng-container>
         <ng-container matColumnDef="Image">
           <th mat-header-cell *matHeaderCellDef> Image </th>
-          <!-- <td mat-cell *matCellDef="let element"> {{element?.image }} </td> -->
           <td mat-cell *matCellDef="let element">
             <div><img class="infoimg img-radius-1" [src]="getVehicleImageUrl(element?.image)" id="img3" width="100px"></div>
-            <!-- <div><img class="infoimg img-radius-1" [src]="'images/{{element.image}}'" id="img3" width="100px"></div> -->
           </td>
         </ng-container>
 
-        <!-- <div><img class="infoimg img-radius-1" src="../../../assets/pics/infoDiv/default3.png" onerror="src='../../../assets/icons/warning_20.png'" id="img3" ></div> -->
         <ng-container matColumnDef="Action">
           <th mat-header-cell *matHeaderCellDef>
-            <!-- <button matFab extended  (click)="mode = 'addVehicle'; selectedVehicle = null" class="m5"> <mat-icon color="primary" >Add Vehicle</mat-icon> </button> -->
-
             <button mat-flat-button  color="primary" (click)="mode = 'addVehicle'; selectedVehicle = null" class="m5"> <mat-icon color="noLabel">add_box</mat-icon> Add Vehicle </button>
           </th>
           <td mat-cell *matCellDef="let element">
-                  <!-- <button matIconButton (click)="mode = 'addVehicle'; selectedVehicle = null" class="m5"> <mat-icon color="primary" >add</mat-icon>  </button> -->
+
                   <button matIconButton (click)="mode = 'editVehicle'; selectedVehicle = element" class="m5"> <mat-icon color="primary">edit</mat-icon>  </button>
                   <button matIconButton (click)="mode = 'listVehicle'; selectedVehicle = element; deleteVehicle()" class="m5"> <mat-icon color="warn">delete</mat-icon>  </button>
           </td>
@@ -147,19 +142,17 @@
         </ng-container>
         <ng-container matColumnDef="StartDate">
           <th mat-header-cell *matHeaderCellDef> Start Date </th>
-          <td mat-cell *matCellDef="let element"> {{element.startDate}}</td>
+          <td mat-cell *matCellDef="let element"> {{element.startDate | date:'dd.MM.yyyy HH:mm'}}</td>
         </ng-container>
         <ng-container matColumnDef="EndDate">
           <th mat-header-cell *matHeaderCellDef> End Date </th>
-          <td mat-cell *matCellDef="let element"> {{element.endDate}}</td>
+          <td mat-cell *matCellDef="let element"> {{element.endDate | date:'dd.MM.yyyy HH:mm'}}</td>
         </ng-container>
         <ng-container matColumnDef="Action">
           <th mat-header-cell *matHeaderCellDef>
-            <!-- <button matIconButton (click)="mode = 'addBooking'; selectedBooking = null" class="m5"> <mat-icon color="primary" >add</mat-icon>  </button>  -->
             <button mat-flat-button  color="primary" (click)="mode = 'addBooking'; selectedBooking = null" class="m5"> <mat-icon color="noLabel">add_box</mat-icon> Add Booking </button>
           </th>
           <td mat-cell *matCellDef="let element">
-                  <!-- <button matIconButton (click)="mode = 'addBooking'; selectedBooking = null" class="m5"> <mat-icon color="primary" >add</mat-icon>  </button> -->
                   <button matIconButton (click)="mode = 'editBooking'; selectedBooking = element" class="m5"> <mat-icon color="primary">edit</mat-icon>  </button>
                   <button matIconButton (click)="mode = 'listBooking'; selectedBooking = element; deleteBooking()" class="m5"> <mat-icon color="warn">delete</mat-icon>  </button>
 
@@ -178,10 +171,7 @@
     <mat-card-title> Booking Insert</mat-card-title>
     <mat-card-content>
               <form (ngSubmit)="addBooking()" #addBookingForm="ngForm">
-                <!-- <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Customer Id</mat-label>
-                  <input matInput [(ngModel)]="newBooking!.customerId" name="customarid"  required>
-                </mat-form-field> -->
+
               <mat-form-field class="full-width" appearance="outline" >
                   <mat-label>Customer Id</mat-label>
                   <mat-select (selectionChange)="onCustomerChange($event)" > <mat-option *ngFor="let customer of customers" [value]="customer" >{{ customer?.name }} - {{customer?.email}} </mat-option> </mat-select>
@@ -198,18 +188,21 @@
                     <mat-option [value]="false">Canceled</mat-option>
                   </mat-select>
                 </mat-form-field>
-<mat-form-field class="full-width" appearance="outline" >
-  <mat-label>Choose a start date</mat-label>
-  <input matInput [matDatepicker]="pickerStart" [(ngModel)]="newBooking.startDate" name="startDate">
-  <mat-datepicker-toggle matIconSuffix [for]="pickerStart"></mat-datepicker-toggle>
-  <mat-datepicker #pickerStart></mat-datepicker>
-</mat-form-field>
-<mat-form-field class="full-width" appearance="outline" >
-  <mat-label>Choose an end date</mat-label>
-  <input matInput [matDatepicker]="pickerEnd" [(ngModel)]="newBooking.endDate" name="endDate">
-  <mat-datepicker-toggle matIconSuffix [for]="pickerEnd"></mat-datepicker-toggle>
-  <mat-datepicker #pickerEnd></mat-datepicker>
-</mat-form-field>
+
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Choose a start date</mat-label>
+              <input [(ngModel)]="newBooking.startDate" name="startDate" class="primary"  matInput  [ngxMatDatetimePicker]="startDate"  [min]="minDate"  [disabled]="false"  />
+              <mat-datepicker-toggle matSuffix [for]="$any(startDate)"></mat-datepicker-toggle>
+              <ngx-mat-datetime-picker  #startDate [showSpinners]="true" [showSeconds]="false" [stepHour]="1" [stepMinute]="1" [stepSecond]="1" [touchUi]="false"
+                [color]="" [enableMeridian]="false" [disableMinute]="false" [hideTime]="false"> </ngx-mat-datetime-picker>
+            </mat-form-field>
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Choose an end date</mat-label>
+              <input [(ngModel)]="newBooking.endDate" name="endDate" class="primary"  matInput  [ngxMatDatetimePicker]="endDate"  [min]="minDate"  [disabled]="false"  />
+              <mat-datepicker-toggle matSuffix [for]="$any(endDate)"></mat-datepicker-toggle>
+              <ngx-mat-datetime-picker  #endDate [showSpinners]="true" [showSeconds]="false" [stepHour]="1" [stepMinute]="1" [stepSecond]="1" [touchUi]="false"
+                [color]="" [enableMeridian]="false" [disableMinute]="false" [hideTime]="false"> </ngx-mat-datetime-picker>
+            </mat-form-field>
 
 
                 <button  mat-raised-button color="primary" type="submit" class="full-width"><mat-icon color="primary" >save</mat-icon>Save Booking</button>
@@ -236,18 +229,21 @@
                   <mat-label>Status</mat-label>
                   <input matInput [(ngModel)]="selectedBooking!.booked" name="booked" required>
                 </mat-form-field>
-<mat-form-field class="full-width" appearance="outline" >
-  <mat-label>Choose a start date</mat-label>
-  <input matInput [matDatepicker]="pickerStart" [(ngModel)]="selectedBooking.startDate" name="startDate">
-  <mat-datepicker-toggle matIconSuffix [for]="pickerStart"></mat-datepicker-toggle>
-  <mat-datepicker #pickerStart></mat-datepicker>
-</mat-form-field>
-<mat-form-field class="full-width" appearance="outline" >
-  <mat-label>Choose an end date</mat-label>
-  <input matInput [matDatepicker]="pickerEnd" [(ngModel)]="selectedBooking.endDate" name="endDate">
-  <mat-datepicker-toggle matIconSuffix [for]="pickerEnd"></mat-datepicker-toggle>
-  <mat-datepicker #pickerEnd></mat-datepicker>
-</mat-form-field>
+
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Choose a start date</mat-label>
+              <input [(ngModel)]="selectedBooking.startDate" name="startDate" class="primary"  matInput  [ngxMatDatetimePicker]="startDate"  [min]="minDate"  [disabled]="false"  />
+              <mat-datepicker-toggle matSuffix [for]="$any(startDate)"></mat-datepicker-toggle>
+              <ngx-mat-datetime-picker  #startDate [showSpinners]="true" [showSeconds]="false" [stepHour]="1" [stepMinute]="1" [stepSecond]="1" [touchUi]="false"
+                [color]="" [enableMeridian]="false" [disableMinute]="false" [hideTime]="false"> </ngx-mat-datetime-picker>
+            </mat-form-field>
+            <mat-form-field class="full-width" appearance="outline">
+              <mat-label>Choose an end date</mat-label>
+              <input [(ngModel)]="selectedBooking.endDate" name="endDate" class="primary"  matInput  [ngxMatDatetimePicker]="endDate"  [min]="minDate"  [disabled]="false"  />
+              <mat-datepicker-toggle matSuffix [for]="$any(endDate)"></mat-datepicker-toggle>
+              <ngx-mat-datetime-picker  #endDate [showSpinners]="true" [showSeconds]="false" [stepHour]="1" [stepMinute]="1" [stepSecond]="1" [touchUi]="false"
+                [color]="" [enableMeridian]="false" [disableMinute]="false" [hideTime]="false"> </ngx-mat-datetime-picker>
+            </mat-form-field>
 
                 <button mat-raised-button color="primary" type="submit" class="full-width"><mat-icon color="primary" >save</mat-icon>Save Booking</button>
               </form>
@@ -277,12 +273,10 @@
         </ng-container>
         <ng-container matColumnDef="Action">
           <th mat-header-cell *matHeaderCellDef>
-            <!-- <button  matFab extended (click)="mode = 'addCustomer'; selectedCustomer = null" class="m5"> <mat-icon color="primary" >add</mat-icon> Add Customer </button>  -->
+
     <button mat-flat-button  color="primary" (click)="mode = 'addCustomer'; selectedCustomer = null"  class="m5"> <mat-icon color="noLabel">add_box</mat-icon> Add Customer </button>
           </th>
           <td mat-cell *matCellDef="let element">
-
-                  <!-- <button matIconButton (click)="mode = 'addCustomer'; selectedCustomer = null" class="m5"> <mat-icon color="primary" >add</mat-icon>  </button> -->
                   <button matIconButton (click)="mode = 'editCustomer'; selectedCustomer = element" class="m5"> <mat-icon color="primary">edit</mat-icon>  </button>
                   <button matIconButton (click)="mode = 'listCustomer'; selectedCustomer = element; deleteCustomer()" class="m5"> <mat-icon color="warn">delete</mat-icon> </button>
           </td>

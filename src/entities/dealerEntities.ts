@@ -13,6 +13,8 @@ export interface Booking {
   booked: boolean;
   startDate: Date;
   endDate:Date;
+  customerIban?:string;
+  vehiclePrice?: number;
 
 }
 
@@ -23,3 +25,11 @@ export interface Vehicle {
   price: number;
   image?: string;
 }
+
+export interface BookingRequest {
+  customerIban: string;
+  vehiclePrice: number;
+  customerId: number;
+  vehicleId: number;
+
+    }

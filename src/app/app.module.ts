@@ -22,9 +22,28 @@ import { MatGridListModule } from '@angular/material/grid-list';
 import {MatButtonToggleModule} from '@angular/material/button-toggle';
 import {MatTableModule} from '@angular/material/table';
 import {MatDatepickerModule} from '@angular/material/datepicker';
-import { provideNativeDateAdapter } from '@angular/material/core';
+import { DateAdapter, MAT_DATE_FORMATS, MAT_DATE_LOCALE, MatDateFormats, provideNativeDateAdapter } from '@angular/material/core';
+import { MomentDateAdapter, MAT_MOMENT_DATE_ADAPTER_OPTIONS } from '@angular/material-moment-adapter';
+import {
+  NgxMatDatepickerActions,
+  NgxMatDatepickerApply,
+  NgxMatDatepickerCancel,
+  NgxMatDatepickerClear,
+  NgxMatDatepickerInput,
+  NgxMatDatetimepicker,
+} from '@ngxmc/datetime-picker';
 
-
+const CUSTOM_DATE_FORMATS: MatDateFormats = {
+  parse: {
+    dateInput: "l, LT" // dateInput: "l, LTS"  // 'DD/MM/YYYY HH:mm:ss'
+  },
+  display: {
+    dateInput: "l, LT",
+    monthYearLabel: "MMM YYYY",
+    dateA11yLabel: "LL",
+    monthYearA11yLabel: "MMMM YYYY"
+  }
+};
 
 @NgModule({
   declarations: [
@@ -50,11 +69,24 @@ import { provideNativeDateAdapter } from '@angular/material/core';
     MatGridListModule,
     MatButtonToggleModule,
     MatTableModule,
-    MatDatepickerModule
+    MatDatepickerModule,
+
+    NgxMatDatepickerActions,
+    NgxMatDatepickerActions,
+    NgxMatDatepickerApply,
+    NgxMatDatepickerCancel,
+    NgxMatDatepickerClear,
+    NgxMatDatepickerInput,
+    NgxMatDatetimepicker,
   ],
   providers: [
     provideNativeDateAdapter(),
-    provideAnimationsAsync()
+    provideAnimationsAsync(),
+        { provide: DateAdapter, useClass: MomentDateAdapter,  deps: [MAT_DATE_LOCALE, MAT_MOMENT_DATE_ADAPTER_OPTIONS]},
+    { provide: MAT_DATE_FORMATS, useValue: CUSTOM_DATE_FORMATS },
+
+    // { provide: DateAdapter, useClass: CustomDateAdapter, deps: [MAT_DATE_LOCALE] },
+    // { provide: MAT_DATE_FORMATS, useValue: CUSTOM_DATE_FORMATS },
   ],
   bootstrap: [AppComponent]
 })

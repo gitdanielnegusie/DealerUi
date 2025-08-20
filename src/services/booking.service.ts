@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Booking } from '../entities/dealerEntities';
+import { Booking, BookingRequest } from '../entities/dealerEntities';
 
 @Injectable({
   providedIn: 'root'
@@ -20,8 +20,14 @@ export class BookingService {
     return this.http.get<Booking[]>(`${this.apiUrl}/getAll`);
   }
 
-  addBooking(booking: Booking): Observable<Booking> {
+  addBooking_new(booking: Booking): Observable<string> {
+    return this.http.post<string>(`${this.apiUrl}/addBooking`, booking);
+  }
+    addBooking_old(booking: Booking): Observable<Booking> {
     return this.http.post<Booking>(`${this.apiUrl}/addBooking`, booking);
+  }
+  addBooking(bookingRequest: BookingRequest): Observable<string> {
+    return this.http.post<string>(`${this.apiUrl}/addBooking`, bookingRequest);
   }
 
   editBooking(booking: Booking): Observable<Booking> {
